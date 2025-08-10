@@ -1,0 +1,149 @@
+<!doctype html>
+
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Signal opérationnel dans — Compte à rebours</title>
+  <style>
+    :root{--bg:#000;--tv-frame:#0d0d0d;--screen:#050505;--accent:#7a55ff;--text:#dfe7ff}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;color:var(--text)}/* Centering */
+.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+
+/* Above text */
+.hint{position:absolute;top:6vh;left:50%;transform:translateX(-50%);font-size:1.1rem;letter-spacing:1px;opacity:.95}
+.hint .glitch{
+  display:inline-block;padding:6px 10px;border-radius:4px;background:rgba(255,255,255,0.02);backdrop-filter:blur(2px);
+  animation:blink 2.6s steps(2) infinite;
+}
+@keyframes blink{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
+
+/* TV */
+.tv{
+  width:520px;max-width:92vw;height:340px;position:relative;border-radius:18px;background:linear-gradient(180deg,var(--tv-frame),#222);box-shadow:0 30px 80px rgba(0,0,0,.7), inset 0 -6px 20px rgba(0,0,0,.6);padding:26px;display:flex;align-items:center;justify-content:center;border:4px solid rgba(255,255,255,0.03)
+}
+/* antennas */
+.tv::before,.tv::after{content:"";position:absolute;top:-28px;width:2px;height:36px;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(255,255,255,0.2));transform-origin:bottom center}
+.tv::before{left:40px;transform:rotate(-22deg)}
+.tv::after{right:40px;transform:rotate(22deg)}
+
+/* the screen area */
+.screen{
+  width:100%;height:100%;background:var(--screen);border-radius:10px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;padding:28px;box-shadow:inset 0 0 160px rgba(120,80,255,0.02)
+}
+
+/* static/noise overlay */
+.static{
+  position:absolute;inset:0;mix-blend-mode:screen;opacity:.12;pointer-events:none;background-image:repeating-linear-gradient(0deg,transparent 0 1px, rgba(255,255,255,0.02) 1px 2px), repeating-linear-gradient(90deg,transparent 0 1px, rgba(255,255,255,0.02) 1px 2px);
+  animation:noise .4s steps(2) infinite;
+}
+@keyframes noise{0%{transform:translate(0,0)}50%{transform:translate(2px,-1px)}100%{transform:translate(-1px,1px)}}
+
+/* slight scanline */
+.screen::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 0 1px, transparent 1px);background-size:100% 4px;mix-blend-mode:overlay;pointer-events:none}
+
+/* Countdown */
+.countdown{position:relative;z-index:3;text-align:center}
+.countdown .label{font-size:12px;opacity:.85;margin-bottom:6px;letter-spacing:1.6px}
+.digits{display:flex;gap:14px;align-items:center;justify-content:center}
+.card{background:linear-gradient(180deg,rgba(0,0,0,0.25),rgba(255,255,255,0.02));padding:14px 18px;border-radius:8px;min-width:86px;box-shadow:0 6px 18px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,0.03)}
+.num{font-size:34px;font-weight:700;letter-spacing:1px}
+.unit{font-size:11px;opacity:.8;margin-top:6px}
+
+/* pulse/glitch on numbers */
+.num.glitch{
+  position:relative;display:inline-block
+}
+.num.glitch::before,.num.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;opacity:.6}
+.num.glitch::before{color:var(--accent);transform:translate(-2px,0);mix-blend-mode:screen;clip-path:polygon(0 0,100% 0,100% 60%,0 55%);animation:gl1 .8s infinite}
+.num.glitch::after{color:#7fffd4;transform:translate(2px,0);mix-blend-mode:screen;clip-path:polygon(0 40%,100% 35%,100% 100%,0 100%);animation:gl2 .9s infinite}
+@keyframes gl1{0%{transform:translate(-2px,0) }50%{transform:translate(-6px,-1px)}100%{transform:translate(-2px,0)}}
+@keyframes gl2{0%{transform:translate(2px,0)}50%{transform:translate(6px,1px)}100%{transform:translate(2px,0)}}
+
+/* final message */
+.final{font-size:18px;padding:16px 20px;border-radius:8px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.03)}
+
+/* small responsive */
+@media (max-width:520px){.tv{height:300px}.num{font-size:28px}.card{min-width:68px;padding:10px 12px}}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hint"><span class="glitch">Signal opérationnel dans</span></div><div class="tv" role="img" aria-label="Télé rétro affichant un compte à rebours">
+  <div class="screen">
+    <div class="static" aria-hidden="true"></div>
+
+    <div class="countdown" id="countdown-root">
+      <div class="label">--</div>
+      <div class="digits" id="digits">
+        <!-- JS fills digits here -->
+      </div>
+      <div style="height:8px"></div>
+      <div class="sub" style="font-size:12px;opacity:.8">Transmission cryptée — fréquence : twitch</div>
+    </div>
+
+  </div>
+</div>
+
+  </div> <script>
+    /***** CONFIG : change the date and finalMessage below ******/
+    // Set your target date/time in ISO 8601 or any format Date() accepts.
+    // Example: '2025-08-20T19:30:00' <-- change this to your return date/time
+    const TARGET_DATE = new Date('2025-08-20T19:30:00');
+
+    // Text that appears when the countdown reaches zero. Keep it short.
+    const FINAL_MESSAGE = 'Transmission rétablie — live sur Twitch.';
+
+    /***** end config *****/
+
+    const root = document.getElementById('countdown-root');
+    const digits = document.getElementById('digits');
+
+    function pad(n){return String(n).padStart(2,'0')}
+
+    function formatRemaining(ms){
+      if(ms<=0) return null;
+      const s = Math.floor(ms/1000);
+      const days = Math.floor(s/86400); const hours = Math.floor((s%86400)/3600);
+      const mins = Math.floor((s%3600)/60); const secs = s%60;
+      return {days,hours,mins,secs}
+    }
+
+    function buildDigits(r){
+      digits.innerHTML='';
+      if(r.days>0){
+        digits.append(card(pad(r.days),'JOURS'))
+      }
+      digits.append(card(pad(r.hours),'H'))
+      digits.append(card(pad(r.mins),'M'))
+      digits.append(card(pad(r.secs),'S'))
+    }
+
+    function card(value, unit){
+      const el = document.createElement('div'); el.className='card';
+      el.innerHTML = `<div class="num glitch" data-text="${value}">${value}</div><div class="unit">${unit}</div>`;
+      return el;
+    }
+
+    function showFinal(){
+      root.innerHTML = `<div class="final">${FINAL_MESSAGE}</div>`;
+    }
+
+    function tick(){
+      const now = new Date();
+      const rem = TARGET_DATE - now;
+      const r = formatRemaining(rem);
+      const label = root.querySelector('.label');
+      if(!r){ showFinal(); clearInterval(interval); return }
+      if(label) label.textContent = 'Synchronisation...' ;
+      buildDigits(r);
+    }
+
+    // initial draw
+    tick();
+    const interval = setInterval(tick, 1000);
+
+  </script></body>
+</html>
